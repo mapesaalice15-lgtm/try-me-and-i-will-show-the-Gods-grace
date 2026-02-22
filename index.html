@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPC Secure Examination Pro</title>
+    <style>
+        :root { --primary:#00d2ff; --secondary:#3a7bd5; --success:#00e676; --error:#ff5252; --dark-bg:#0f2027; }
+        * { box-sizing: border-box; transition: 0.3s; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--dark-bg); color: white; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; overflow: hidden; }
+        
+        .card { width: 95%; max-width: 500px; background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .card-header { padding: 15px; font-weight: bold; font-size: 11px; text-transform: uppercase; color: #000; text-align: center; background: var(--primary); letter-spacing: 1px; }
+        .card-body { padding: 35px; text-align: center; }
+
+        input { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--primary); margin-bottom: 10px; font-size: 18px; text-align: center; background: rgba(0,0,0,0.3); color: white; outline: none; }
+        
+        /* INLINE NAME STYLE */
+        #displayName { margin: 5px 0 20px 0; padding: 12px; border-radius: 8px; background: rgba(0,230,118,0.1); color: var(--success); font-weight: bold; display: none; border: 1px dashed var(--success); font-size: 14px; }
+        
+        .btn { width: 100%; padding: 16px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px; font-size: 14px; }
+        #verifyBtn { background: var(--primary); color: #000; }
+        #beginBtn { background: var(--success); color: #000; display: none; }
+        
+        .option { background: rgba(255,255,255,0.05); padding: 15px; margin: 12px 0; border-radius: 12px; cursor: pointer; text-align: left; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; }
+        .option:hover { background: rgba(255,255,255,0.1); }
+        .option.selected { border-color: var(--primary); background: rgba(0,210,255,0.1); }
+        .letter { width: 30px; height: 30px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; border-radius: 6px; margin-right: 15px; color: var(--primary); font-weight: bold; }
+        
+        #timer { font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 20px; font-family: monospace; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 15px; font-size: 11px; margin-top: 15px; }
+        
+        /* VIOLATION NOTICE */
+        #violationAlert { display: none; color: var(--error); background: rgba(255,82,82,0.15); padding: 15px; border-radius: 12px; border: 1px solid var(--error); margin-bottom: 20px; font-size: 13px; line-height: 1.4; }
+        /* This makes the timer red and bigger when time is low */
+.timer-warning {
+    color: var(--error) !important;
+    border-color: var(--error) !important;
+    transform: scale(1.2);
+    animation: pulse-red 1s infinite;
+}
+
+@keyframes pulse-red {
+    0% { opacity: 1; transform: scale(1.2); }
+    50% { opacity: 0.5; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1.2); }
+}
+/* FOOTER */
+.dev-credit {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1.6;
+}
+
+.dev-name {
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 11px;
+}
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="card">
+    <div id="mainHeader" class="card-header">TEST 2 </div>
+    
+    <div id="loginSection" class="card-body">
+    <h2>REV 217: Anatomy and Pathology of Food Animals</h2>
+    <input type="text" id="regInput" placeholder="Registration Number">
+    <div id="displayName"></div>
+    <button class="btn" id="verifyBtn">Verify Reg No</button>
+    <button class="btn" id="beginBtn">Start Examination</button>
+
+    <div class="dev-credit">
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.05); margin: 20px 0 10px 0;">
+        DESIGNED BY <br>
+        <span class="dev-name">Fransisco Mhoja-TOT</span>
+    </div>
+</div>
+
+    <div id="quizSection" class="card-body" style="display:none;">
+        <div id="timer">Time Remaining: <span id="timeLeft">15</span>s</div>
+        <h3 id="qContent" style="text-align:left; margin-top:0;"></h3>
+        <div id="optionsGroup"></div>
+        <button class="btn" id="nextBtn" style="display:none; background:var(--success); color:#000;">Confirm Answer</button>
+    </div>
+
+    <div id="resultSection" class="card-body" style="display:none;">
+        <h1 id="resScore" style="font-size:3.5rem; margin:0;">0%</h1>
+        <div id="violationAlert">
+            ⚠️ <b>AUTOMATIC SUBMISSION</b><br>
+            A security violation was detected. Your marks have been recorded and your session is closed.
+        </div>
+        <div class="dashboard">
+            <div><small>STUDENT NAME</small><br><b id="resName">---</b></div>
+            <div><small>REG NO</small><br><b id="resReg">---</b></div>
+            <div><small>MARKS SCORED</small><br><b id="resRaw">---</b></div>
+            <div><small>STATUS</small><br><b id="resStatus">---</b></div>
+        </div>
+        <button class="btn" onclick="location.reload()" style="background:var(--secondary); color:white; margin-top:20px;">Exit & Clear Session</button>
+    </div>
+</div>
+
+<script>
+// CONFIGURATION
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKQ58OaH7U_ORlsbJcKZ8TDBa5Bk3Jw13JSM_vVSi4dMJiRyu7eTDXEr2MTeRISpru/exec"; 
+const quiz = [
+    {
+        q: "What is the course code?", 
+        options: ["REV 217", "REV 218", "REV 214"], 
+        answer: 0
+    },
+    {
+        q: "Who is the facilitator of the course?", 
+        options: ["Mr Mhoja", "Madam Rahma", "Sir Mahenge"], 
+        answer: 0
+    },
+    {
+        q: "Regarding Pathology, it is:", 
+        options: ["Disease control", "Disease prevention", "The study of suffering"], 
+        answer: 2
+    }
+];
+
+let i=0, score=0, timeLeft=15, strikes=0, quizActive=false;
+let studentName="", regNo="", startTimeRaw, startStr;
+
+// 1. VERIFY STUDENT (INLINE NAME)
+document.getElementById("verifyBtn").onclick = async () => {
+    regNo = document.getElementById("regInput").value.trim().toUpperCase();
+    if(!regNo) return;
+    
+    document.getElementById("verifyBtn").textContent = "Verifying Your Name...";
+    try {
+        const response = await fetch(`${SCRIPT_URL}?reg=${encodeURIComponent(regNo)}`);
+        const data = await response.json();
+        
+        if(data.status === "success") {
+            studentName = data.name;
+            showLoginSuccess(studentName);
+        } 
+        else if(data.status === "reset_success") {
+            alert("ADMIN: Data cleared for " + data.name + ". Can now log in normally.");
+            location.reload(); 
+        }
+        else if(data.status === "already_submitted") {
+            const disp = document.getElementById("displayName");
+            disp.textContent = "ACCESS DENIED: " + data.name + ", You Have already submitted.";
+            disp.style.display = "block";
+            disp.style.color = "var(--error)";
+            document.getElementById("verifyBtn").textContent = "Verify Registration";
+        }
+        else {
+            alert("Registration Number not found.");
+            location.reload();
+        }
+    } catch(e) {
+        alert("Database connection error.");
+        location.reload();
+    }
+};
+
+function showLoginSuccess(name) {
+    const disp = document.getElementById("displayName");
+    disp.textContent = "Your Name is: " + name;
+    disp.style.display = "block";
+    disp.style.color = "var(--success)";
+    disp.style.background = "rgba(0,230,118,0.1)";
+    document.getElementById("verifyBtn").style.display = "none";
+    document.getElementById("beginBtn").style.display = "block";
+};
+// 2. BEGIN EXAM
+// 2. BEGIN EXAM
+document.getElementById("beginBtn").onclick = () => {
+    startTimeRaw = new Date();
+    startStr = startTimeRaw.toLocaleTimeString();
+    quizActive = true;
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("quizSection").style.display = "block";
+    
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    
+    loadQuestion();
+
+    // --- UPDATED TIMER WITH URGENCY LOGIC ---
+    const timerInterval = setInterval(() => {
+        if(timeLeft > 0 && quizActive) {
+            timeLeft--;
+            document.getElementById("timeLeft").textContent = timeLeft;
+
+            // If 60 seconds or less, turn red and pulse
+            if(timeLeft <= 60) {
+                document.getElementById("timer").classList.add("timer-warning");
+            }
+        } else {
+            // Stop the timer when it hits 0
+            clearInterval(timerInterval);
+            if(quizActive) finish("TIME EXPIRED");
+        }
+    }, 1000);
+};
+
+function loadQuestion() {
+    const q = quiz[i];
+    document.getElementById("qContent").textContent = (i+1) + ". " + q.q;
+    const container = document.getElementById("optionsGroup");
+    container.innerHTML = "";
+    document.getElementById("nextBtn").style.display = "none";
+    
+    q.options.forEach((opt, idx) => {
+        const d = document.createElement("div");
+        d.className = "option";
+        d.innerHTML = `<div class="letter">${String.fromCharCode(65+idx)}</div><span>${opt}</span>`;
+        d.onclick = () => {
+            document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+            d.classList.add("selected");
+            d.dataset.idx = idx;
+            document.getElementById("nextBtn").style.display = "block";
+        };
+        container.appendChild(d);
+    });
+}
+
+document.getElementById("nextBtn").onclick = () => {
+    const selected = document.querySelector(".option.selected").dataset.idx;
+    if(parseInt(selected) === quiz[i].answer) score++;
+    i++;
+    if(i < quiz.length) loadQuestion(); else finish("COMPLETED");
+};
+
+// 3. TWO-STRIKE SECURITY LOGIC
+const handleViolation = () => {
+    if(!quizActive) return;
+    strikes++;
+    if(strikes === 1) {
+        alert("⚠️ WARNING: Strike 1/2. Do not switch tabs or leave the exam. Next attempt will submit your marks automatically.");
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } else {
+        finish("VIOLATION: ESCAPED");
+    }
+};
+
+window.onblur = handleViolation;
+document.addEventListener("visibilitychange", () => { if(document.hidden) handleViolation(); });
+
+// 4. FINISH & SUBMIT
+async function finish(status) {
+    if(!quizActive) return;
+    quizActive = false;
+    
+    const duration = Math.floor((new Date() - startTimeRaw)/1000) + "s";
+    const percent = Math.round((score/quiz.length)*100) + "%";
+    const raw = score + "/" + quiz.length;
+    
+    document.getElementById("quizSection").style.display = "none";
+    document.getElementById("resultSection").style.display = "block";
+    
+    // UI RESET & HIGHLIGHTING
+    if(status.includes("VIOLATION")) {
+        document.getElementById("mainHeader").style.background = "var(--error)";
+        document.getElementById("mainHeader").textContent = "Security Disqualification";
+        document.getElementById("resScore").style.color = "var(--error)";
+        document.getElementById("violationAlert").style.display = "block";
+    } else {
+        document.getElementById("mainHeader").style.background = "var(--success)";
+        document.getElementById("mainHeader").textContent = "Session Finished";
+        document.getElementById("resScore").style.color = "var(--success)";
+    }
+    
+    document.getElementById("resScore").textContent = percent;
+    document.getElementById("resName").textContent = studentName;
+    document.getElementById("resReg").textContent = regNo;
+    document.getElementById("resRaw").textContent = raw;
+    document.getElementById("resStatus").textContent = status;
+
+    // SEND DATA
+    const device = /Mobile|Android/i.test(navigator.userAgent) ? "Mobile" : "Desktop";
+    const body = new URLSearchParams({
+        reg: regNo, scorePercent: percent, rawScore: raw,
+        startTime: startStr, endTime: new Date().toLocaleTimeString(),
+        duration: duration, status: status, device: device
+    });
+    
+    fetch(SCRIPT_URL, { method: "POST", body: body });
+}
+//BLOCK COPY PEST
+document.addEventListener('copy', (e) => e.preventDefault());
+document.addEventListener('paste', (e) => e.preventDefault());
+</script>
+</body>
+</html>
